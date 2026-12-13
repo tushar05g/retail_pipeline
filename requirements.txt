@@ -1,0 +1,10 @@
+pandas>=2.2
+openpyxl>=3.1          # only needed if you load the original .xlsx
+sqlalchemy>=2.0
+pymysql>=1.1
+cryptography>=42       # MySQL 8 default auth (caching_sha2_password)
+python-dotenv>=1.0
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pytest>=8.0
+httpx>=0.27            # for FastAPI tests

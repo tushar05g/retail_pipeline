@@ -1,0 +1,10 @@
+.env
+__pycache__/
+.venv/
+.pytest_cache/
+data/source/*
+data/raw/*
+data/silver/*
+!data/source/.gitkeep
+!data/raw/.gitkeep
+!data/silver/.gitkeep
