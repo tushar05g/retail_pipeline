@@ -46,6 +46,8 @@ curl "localhost:8000/kpis/monthly?start=2010-11&end=2010-12&region=UK%20%26%20Ir
 curl localhost:8000/data-quality/summary
 ```
 
+*(On Windows PowerShell, use `curl.exe` instead of `curl`, since `curl` is an alias for `Invoke-WebRequest`.)*
+
 ## Tests
 
 ```bash
