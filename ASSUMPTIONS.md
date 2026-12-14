@@ -1,19 +1,24 @@
 # Assumptions
 
 ## General
-- **Source file.** I used the Kaggle CSV export, which already has both sheets combined
-  (1,067,371 rows, 2009-12-01 to 2011-12-09). The loader also reads the original `.xlsx`
-  with both sheets. With the CSV the sheet name is not available, so `source_file` holds the
-  file name and `source_row` the row number.
-- **Layers.** raw = untouched text copy, silver = cleaned rows, gold = MySQL star schema.
+- **Source file.** The brief describes a workbook with two sheets, but the Kaggle page it links
+  only offers a single CSV file. I used that CSV. It already holds both years together
+  (1,067,371 rows, 2009-12-01 to 2011-12-09), so there are no separate sheets to read. The loader
+  can also read an `.xlsx` with both sheets, but I have only tried that on a small two-sheet sample
+  built from the CSV, not on the real workbook. With the CSV, `source_file` holds the file name and
+  `source_row` the row number.
+- **Layers.** bronze/raw = untouched text copy, silver = cleaned rows, gold = MySQL star schema.
 - **Counting order.** Rules run in order, so counts for R2 onward are taken after R1.
 - **Logging.** Every row that is removed, rejected, flagged or filled gets a row in
   `data_quality_issue`, with an `action` (removed / rejected / flagged / filled).
   Flags are logged too, not only drops, so counts per rule are rows affected.
 
 ## R1 duplicates
-Exact match on all 8 source columns, first occurrence kept. 34,335 removed. The two sheets
-overlap in early December 2010, so some duplicates come from that overlap.
+Exact match on all 8 source columns, first occurrence kept. 34,335 removed.
+22,844 of them are dated 1 to 9 December 2010, which is where the two sheets overlap; outside that
+window there are about 479 a month. So most of what R1 removes is the overlap, not typing mistakes.
+I cannot tell from the data whether a repeated line inside one sheet (same product, same minute)
+is a real second sale, so I followed the rule and treated exact repeats as duplicates.
 
 ## R2 cancellations
 `is_cancellation` = invoice starts with C (case-insensitive). `is_writeoff` = negative quantity
@@ -76,3 +81,23 @@ Mapped through `country_region.csv`. `European Community` and `Unspecified` stay
 - "A very small number" of negative prices: 5, and they are not in the non-product list.
 - A cancellation with a positive quantity exists, which the R2 wording does not expect.
 - Two sheets overlap in December 2010, so R1 has to run on the combined data.
+
+## Open questions (things I am not sure about)
+1. **What counts as revenue.** The brief does not define it. I used net revenue: product lines with a
+   price above zero, cancellations included as negative lines. If the intended number ignores
+   cancellation lines, or includes postage and fees, the totals change. Both alternatives are in
+   RESULTS.md.
+2. **What counts as a data-quality issue.** I log every row a rule touched, including rows that are
+   only flagged. If only dropped or corrected rows should count, use the `action` column:
+   removed 34,335 (R1), rejected 5 (R5), filled 133,419 (R7).
+3. **R4 and R5 overlap.** 27 rows are both a non-product code and priced at zero, so they appear in
+   both counts. The two counts should not be added together.
+4. **Rounding.** I round once at the end. Rounding each line first gives a total 2 pence lower.
+5. **Negative prices.** The 5 rejected rows look like deliberate bad-debt adjustments (stock code `B`),
+   not typing mistakes. I followed R5 and rejected them. `B` is not in the non-product list and I did
+   not add it.
+6. **One cancellation has a positive quantity.** I kept it as a cancellation. R2 does not say what
+   to do with it.
+7. **Customers in more than one country.** 14 customers appear under two countries. The customer
+   endpoint reports the country of their latest line.
+8. **The xlsx path** has only been tried on a small sample, not on the real workbook (see Source file).

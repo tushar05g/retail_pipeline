@@ -53,3 +53,17 @@ R2 = 19,104 cancellations + 3,393 write-offs, with the one cancellation that has
 - Rerunning the pipeline gives identical counts in every table.
 - Total revenue in pandas equals total revenue from SQL to the penny.
 - Per-line rounding would give GBP 18,932,945.34 (2 pence lower), see ASSUMPTIONS.md R6.
+
+## Revenue under other definitions
+Here are the totals under three readings.
+The first row is the one used everywhere else in this file and in the API.
+
+| Definition | Total GBP | Total USD | Dec 2010 GBP | Dec 2010 USD |
+|---|---|---|---|---|
+| Net, product lines with price above zero (used) | 18,932,945.36 | 29,888,761.09 | 758,167.09 | 1,188,446.56 |
+| Sales only, cancellation lines ignored | 19,657,410.92 | 31,029,432.22 | 775,714.95 | 1,215,943.62 |
+| All lines including postage and fees, net | 19,014,209.84 | 30,014,787.73 | 746,723.61 | 1,169,989.72 |
+
+## How to read the issue counts
+The counts above are rows touched by each rule. Rows that were only flagged (R2, R3, R4, R5 zero price,
+R8) are included. Rows that were actually removed or rejected are R1 (34,335) and R5 negative (5).
